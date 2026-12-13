@@ -1,35 +1,51 @@
-# LedgerX — Your Financial Digital Twin
+# LedgerX — Personal Finance Dashboard
 
-This React/Vite version is assembled from the original LedgerX HTML/CSS/JS project so the visual design and existing prototype behavior stay as close as possible to the original.
+LedgerX is a React + Vite personal-finance application with a dashboard, My Finances, goals, investments, loans, digital twin, simulation, future projection, risk centre, AI advisor, reports, timeline, settings, login, registration and onboarding.
 
-## Run
+## Requirements
+
+- Node.js 20.19+ or 22.12+
+- npm
+
+## Run locally
+
+From the folder containing `package.json`:
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Routes
+Open the local URL printed by Vite (normally `http://localhost:5173`). On Windows, `RUN_LEDGERX.bat` is an optional convenience launcher for the same Vite development server.
 
-Home, Login, Register, Onboarding, Dashboard, My Finances, Digital Twin, Simulation Lab, Future Projection, Goals, Investments, Loans & Debt, Risk Center, AI Advisor, Timeline, Reports, Settings, Admin.
+## Verification
 
-Analytics is intentionally not included.
+```bash
+npm run verify:finance
+npm run verify:all
+npm run build
+```
 
-## React concepts
+`verify:all` runs the financial calculation assertions and checks that relative source imports resolve. A successful production build is a separate check and should be run on the target machine after installing dependencies.
 
-React Router, reusable Navbar/Sidebar/AdminSidebar/LegacyPage/StatCard/Button components, React lifecycle with useEffect, component props, and a React shell around the original page UI. Existing app.js behavior is retained through `src/services/legacyApp.js` and adapted for React routes.
+## Financial calculation rules
 
-## Important prototype notes
+- Recurring income and expenses are monthly fallback baselines.
+- If one or more income transactions exist in the current calendar month, their sum is used for current-month income. Otherwise, recurring income is used. Expenses follow the same independent rule. This prevents a recorded expense from hiding recurring income, and vice versa.
+- Cash balance changes when supported income/expense/repayment transactions are added, edited or deleted. Negative cash balances are retained rather than silently clamped to zero.
+- Net worth = cash + investment current value + other asset value − recorded liabilities − outstanding loan balances.
+- Monthly surplus = monthly income − monthly expenses − applicable loan payments. Savings rate = monthly surplus ÷ monthly income; a deficit can produce a negative rate.
+- EMI and loan schedules use a reducing-balance estimate based on entered annual interest and monthly payment. They are not historical lender statements.
+- Projection, financial-health and risk indicators are simplified planning estimates, not guarantees, regulated scores or professional financial advice.
 
-Authentication and financial calculations are frontend/demo logic. The AI Advisor and risk/simulation outputs are prototype logic and are not professional financial advice.
+## Data and product boundaries
 
+- Financial records are stored in browser localStorage, scoped to the local user. They do not sync between devices and there is no shared cloud database.
+- All financial information is entered manually. No bank connection is required or included in this version.
+- Investment values are user-entered snapshots, not live market prices or historical market feeds.
+- The local login flow is a frontend demonstration, not production-grade server authentication.
 
-## JSX-consolidated version
+## Approved design references
 
-All page markup is now written directly as React JSX inside each page's `.jsx` file.
-The old `content` template strings and `LegacyPage` HTML injection layer were removed.
-The existing prototype behavior in `src/services/legacyApp.jsx` is still initialized by
-each page, so registration, login, onboarding, simulations, settings, etc. continue to
-use the same localStorage/DOM behavior as the original prototype.
-
-There are no page-level `.js` content files.
+- `docs/approved-dashboard-reference.webp`
+- `docs/approved-six-page-reference.png`

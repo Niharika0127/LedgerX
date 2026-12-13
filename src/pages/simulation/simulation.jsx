@@ -1,23 +1,60 @@
-import { useEffect, useState } from "react";
-import { useFinance } from "../../context/FinanceContext.jsx";
-import { InsightLayout, MetricCard, Panel, EmptyState, controlStyle, labelStyle, buttonStyle } from "../../components/InsightUI.jsx";
-import { formatINR, projectNetWorth, numeric, phase4Calculations } from "../../utils/phase4Insights.js";
-export default function Page(){
- const {financeData,calculations,updateSimulationSettings}=useFinance();const c=phase4Calculations(financeData,calculations);
- const [scenario,setScenario]=useState({name:"Car purchase",monthlyCost:"12000",oneTimeCost:"300000",years:String(financeData.simulationSettings.projectionYears||5),returnRate:String(financeData.simulationSettings.expectedAnnualReturnPercent??financeData.simulationSettings.annualReturnPercent??6)});
- const [result,setResult]=useState(null);
- useEffect(()=>{document.body.className="dashboard-page";return()=>{document.body.className=""}},[]);
- const run=(event)=>{event.preventDefault();const years=Math.max(1,Math.min(50,numeric(scenario.years)||1));const baseline=projectNetWorth(c.netWorth,c.monthlySurplus,scenario.returnRate,years);const changed=projectNetWorth(c.netWorth,c.monthlySurplus,scenario.returnRate,years,scenario.monthlyCost,scenario.oneTimeCost);setResult({baseline,changed,delta:changed.nominal-baseline.nominal,years});updateSimulationSettings({projectionYears:years,expectedAnnualReturnPercent:numeric(scenario.returnRate),lastScenario:{name:scenario.name,monthlyCost:numeric(scenario.monthlyCost),oneTimeCost:numeric(scenario.oneTimeCost),years}});};
- return <InsightLayout activePage="simulation" eyebrow="SCENARIO PLANNING" title={<>Simulation <span>Lab</span></>} emoji="🧪">
- <section className="dashboard-summary"><MetricCard label="CURRENT NET WORTH" value={formatINR(c.netWorth)} detail="From your recorded balances" icon="💎"/><MetricCard label="MONTHLY SURPLUS" value={formatINR(c.monthlySurplus)} detail="After expenses and loan payments" icon="💸"/><MetricCard label="BASELINE PROJECTION" value={result?formatINR(result.baseline.nominal):"Run a scenario"} detail="Assumption-based, not a guarantee" icon="🔮"/><MetricCard label="SCENARIO IMPACT" value={result?formatINR(result.delta):"—"} detail="Difference from baseline" icon="📉"/></section>
- <section className="dashboard-grid"><Panel eyebrow="CUSTOM SCENARIO" title="What would change if…"><form onSubmit={run} style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:14}}>
- <div style={{gridColumn:"1 / -1"}}><label style={labelStyle}>Scenario name</label><input style={controlStyle} value={scenario.name} onChange={e=>setScenario({...scenario,name:e.target.value})} required maxLength={60}/></div>
- <div><label style={labelStyle}>Additional monthly cost (₹)</label><input style={controlStyle} type="number" min="0" step="100" value={scenario.monthlyCost} onChange={e=>setScenario({...scenario,monthlyCost:e.target.value})} required/></div>
- <div><label style={labelStyle}>One-time upfront cost (₹)</label><input style={controlStyle} type="number" min="0" step="1000" value={scenario.oneTimeCost} onChange={e=>setScenario({...scenario,oneTimeCost:e.target.value})} required/></div>
- <div><label style={labelStyle}>Projection horizon (years)</label><input style={controlStyle} type="number" min="1" max="50" value={scenario.years} onChange={e=>setScenario({...scenario,years:e.target.value})} required/></div>
- <div><label style={labelStyle}>Assumed annual return (%)</label><input style={controlStyle} type="number" min="-20" max="30" step="0.5" value={scenario.returnRate} onChange={e=>setScenario({...scenario,returnRate:e.target.value})} required/></div>
- <div style={{gridColumn:"1 / -1"}}><button style={buttonStyle} type="submit">Run simulation →</button></div>
- </form></Panel>
- <Panel eyebrow="RESULT" title={result?`${scenario.name} · ${result.years} years`:"Compare before you commit"}>{result?<><div className="simulation-result-preview"><div><span>Baseline projected net worth</span><strong>{formatINR(result.baseline.nominal)}</strong></div></div><div className="simulation-result-preview"><div><span>With this scenario</span><strong>{formatINR(result.changed.nominal)}</strong></div></div><div className="simulation-result-preview"><div><span>Estimated difference</span><strong style={{color:result.delta<0?"#b65d5d":"#299565"}}>{formatINR(result.delta)}</strong></div></div><p style={{fontSize:12,color:"#66778a",lineHeight:1.6,marginTop:12}}>This simplified projection assumes monthly surplus remains constant and applies the selected return monthly. It excludes taxes, fees, changing income, and market volatility.</p></>:<EmptyState title="No simulation run yet" detail="Enter the cost and time horizon to compare a scenario with your current financial trajectory." link="/finances"/>}</Panel></section>
- </InsightLayout>;
+import React, { useMemo, useState } from 'react';
+import { useFinance } from '../../context/FinanceContext.jsx';
+import { RefShell, Card, money } from '../../components/ReferenceShell.jsx';
+import { projectNetWorth } from '../../utils/phase4Insights.jsx';
+
+export default function Simulation() {
+  const { calculations, updateSimulationSettings } = useFinance();
+  const [monthly, setMonthly] = useState(500);
+  const [rate, setRate] = useState(8);
+  const [years, setYears] = useState(20);
+  const baseline = Number(calculations.netWorth || 0);
+  const surplus = Number(calculations.monthlySurplus || 0);
+  const baseProjection = projectNetWorth(baseline, surplus, rate, years);
+  const scenarioProjection = projectNetWorth(baseline, surplus + monthly, rate, years);
+  const delta = scenarioProjection.nominal - baseProjection.nominal;
+  const points = useMemo(() => Array.from({ length: 5 }, (_, index) => {
+    const year = Math.round(years * index / 4);
+    return {
+      year,
+      plan: year === 0 ? baseline : projectNetWorth(baseline, surplus + monthly, rate, year).nominal,
+      current: year === 0 ? baseline : projectNetWorth(baseline, surplus, rate, year).nominal,
+    };
+  }), [baseline, surplus, monthly, rate, years]);
+  const values = points.flatMap(point => [point.plan, point.current]);
+  const low = Math.min(0, ...values);
+  const high = Math.max(1, ...values);
+  const yCoord = value => 180 - ((value - low) / (high - low || 1)) * 150;
+  const xCoord = index => 35 + index * 103;
+  const line = key => points.map((point, index) => `${xCoord(index)},${yCoord(point[key])}`).join(' ');
+  const run = () => updateSimulationSettings({
+    projectionYears: years,
+    expectedAnnualReturnPercent: rate,
+    lastScenario: { monthlySavings: monthly, years, rate },
+  });
+
+  return <RefShell active="simulation" title="Simulation Lab" subtitle="Explore what-if scenarios for your financial future.">
+    <div className="ref-loan-grid">
+      <Card title="Scenario Builder">
+        <div className="simulation-controls">
+          <label>Additional monthly savings <b>{money(monthly)}</b><input className="ref-slider" type="range" min="0" max="50000" step="500" value={monthly} onChange={event => setMonthly(Number(event.target.value))} /></label>
+          <label>Annual investment return <b>{rate}%</b><input className="ref-slider" type="range" min="0" max="20" step="0.5" value={rate} onChange={event => setRate(Number(event.target.value))} /></label>
+          <label>Time horizon <b>{years} years</b><input className="ref-slider" type="range" min="1" max="40" value={years} onChange={event => setYears(Number(event.target.value))} /></label>
+          <button className="ref-primary" type="button" onClick={run}>Save scenario assumptions</button>
+        </div>
+      </Card>
+      <Card title="Projected Outcome">
+        <div className="ref-projection">{money(scenarioProjection.nominal)}</div>
+        <p className="ref-positive simulation-outcome-detail">Estimated net worth after {years} years</p>
+        <svg className="ref-chart" viewBox="0 0 480 230" role="img" aria-label="Projected net worth comparing additional savings plan with current plan">
+          <g stroke="#edf0f6">{[30, 80, 130, 180].map(y => <line key={y} x1="35" x2="460" y1={y} y2={y} />)}</g>
+          <polyline points={line('plan')} fill="none" stroke="#7153d5" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><title>Plan with additional monthly savings</title></polyline>
+          <polyline points={line('current')} fill="none" stroke="#5bbfd0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><title>Current recorded plan</title></polyline>
+          {points.map((point, index) => <g key={`${point.year}-${index}`}><circle cx={xCoord(index)} cy={yCoord(point.plan)} r="3.5" fill="#7153d5" /><circle cx={xCoord(index)} cy={yCoord(point.current)} r="3.5" fill="#5bbfd0" /><text x={xCoord(index)} y="210" textAnchor="middle" fontSize="10" fill="#74819a">{point.year === 0 ? 'Now' : `${point.year}y`}</text></g>)}
+        </svg>
+        <div className="ref-legend"><span><i style={{ background: '#7153d5' }} />Your Plan</span><span><i style={{ background: '#5bbfd0' }} />Current Plan</span></div>
+      </Card>
+    </div>
+    <Card title="Key Insight"><div className="ref-insight">Adding {money(monthly)} to your monthly savings changes the estimated outcome by {money(delta)} over {years} years, using an assumed annual return of {rate}%.</div><p className="ref-muted" style={{ marginTop: 9 }}>Illustrative estimate only. Both the result and graph update with the sliders. Taxes, fees, inflation and market volatility are not fully modelled; returns are not guaranteed.</p></Card>
+  </RefShell>;
 }

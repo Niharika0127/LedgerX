@@ -12,7 +12,7 @@ export default function Settings() {
     email: '',
     phone: '',
     currency: 'INR',
-    theme: 'dark',
+    theme: 'light',
     motion: 'system',
     notifications: true
   });
@@ -26,7 +26,7 @@ export default function Settings() {
         email: profile.email || '',
         phone: profile.phone || '',
         currency: profile.currency || 'INR',
-        theme: preferences.theme || 'dark',
+        theme: preferences.theme || 'light',
         motion: preferences.motion || 'system',
         notifications: preferences.notifications ?? true
       });
@@ -97,7 +97,7 @@ export default function Settings() {
         email: profile.email || '',
         phone: profile.phone || '',
         currency: profile.currency || 'INR',
-        theme: preferences.theme || 'dark',
+        theme: preferences.theme || 'light',
         motion: preferences.motion || 'system',
         notifications: preferences.notifications ?? true
       });
@@ -126,7 +126,7 @@ export default function Settings() {
 
           <div className="dashboard-profile">
             <div className="notification" aria-label="Notifications">
-              🔔
+              
             </div>
             <div className="profile-avatar">
               {(formData.name.trim().charAt(0) || 'U').toUpperCase()}
@@ -148,19 +148,19 @@ export default function Settings() {
             <h3>Settings</h3>
 
             <a className="settings-nav-link active" href="#profile">
-              👤 Profile
+               Profile
             </a>
 
             <a className="settings-nav-link" href="#security">
-              🔐 Security
+               Security
             </a>
 
             <a className="settings-nav-link" href="#preferences">
-              🎨 Preferences
+               Preferences
             </a>
 
             <a className="settings-nav-link" href="#notifications">
-              🔔 Notifications
+               Notifications
             </a>
           </div>
 

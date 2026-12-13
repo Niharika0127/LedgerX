@@ -1,30 +1,60 @@
-import "./Sidebar.css";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import Icon from '../icons/Icon.jsx';
+import './Sidebar.css';
 
-function Sidebar({ activePage }) {
-    const groups = [
-        ["OVERVIEW", [["📊","Dashboard","/dashboard","dashboard"],["💰","My Finances","/finances","finances"],["🧬","Digital Twin","/digital-twin","digital-twin"]]],
-        ["PLAN & SIMULATE", [["🧪","Simulation Lab","/simulation","simulation"],["🔮","Future Projection","/projection","projection"],["🎯","Goals","/goals","goals"]]],
-        ["FINANCIAL TOOLS", [["📈","Investments","/investments","investments"],["🏦","Loans & Debt","/loans","loans"],["🚨","Risk Center","/risk","risk"]]],
-        ["INSIGHTS", [["🤖","AI Advisor","/advisor","advisor"],["🗓️","Timeline","/timeline","timeline"],["📄","Reports","/reports","reports"]]]
-    ];
-    return (
-        <aside className="dashboard-sidebar">
-            <a href="/" className="logo dashboard-logo"><div className="logo-icon">L</div><span>Ledger<span>X</span></span></a>
-            <div className="sidebar-menu">
-                {groups.map(([title, links]) => (
-                    <React.Fragment key={title}>
-                        <p className="menu-title">{title}</p>
-                        {links.map(([icon,label,href,key]) => <a key={key} href={href} className={`sidebar-link ${activePage===key?"active":""}`}><span>{icon}</span>{label}</a>)}
-                    </React.Fragment>
-                ))}
-            </div>
-            <div className="sidebar-bottom">
-                <a href="/settings" className={`sidebar-link ${activePage==="settings"?"active":""}`}><span>⚙️</span>Settings</a>
-                <a href="/logout" className="sidebar-link logout-link"><span>↪</span>Log out</a>
-            </div>
-        </aside>
-    );
+const links = [
+  ['dashboard', 'Dashboard', '/dashboard', 'dashboard'],
+  ['finances', 'My Finances', '/finances', 'finances'],
+  ['goals', 'Goals', '/goals', 'goals'],
+  ['investments', 'Investments', '/investments', 'investments'],
+  ['loans', 'Loans', '/loans', 'loans'],
+  ['reports', 'Reports', '/reports', 'reports'],
+  ['twin', 'Digital Twin', '/digital-twin', 'digital-twin'],
+  ['simulation', 'Simulation', '/simulation', 'simulation'],
+  ['projection', 'Projection', '/projection', 'projection'],
+  ['risk', 'Risk Centre', '/risk', 'risk'],
+  ['advisor', 'AI Advisor', '/advisor', 'advisor'],
+  ['timeline', 'Timeline', '/timeline', 'timeline'],
+];
+
+export default function Sidebar({ activePage }) {
+  return (
+    <aside className="dashboard-sidebar">
+      <Link to="/dashboard" className="logo dashboard-logo" aria-label="LedgerX Dashboard">
+        <span className="logo-icon">L</span>
+        <span>
+          Ledger<span>X</span>
+        </span>
+      </Link>
+      <nav className="sidebar-menu" aria-label="Main navigation">
+        {links.map(([icon, label, href, key]) => (
+          <Link
+            key={key}
+            to={href}
+            title={label}
+            aria-label={label}
+            aria-current={activePage === key ? 'page' : undefined}
+            className={`sidebar-link ${activePage === key ? 'active' : ''}`}
+          >
+            <Icon name={icon} size={17} />
+            <span>{label}</span>
+          </Link>
+        ))}
+      </nav>
+      <div className="sidebar-bottom">
+        <Link
+          to="/settings"
+          className={`sidebar-link ${activePage === 'settings' ? 'active' : ''}`}
+        >
+          <Icon name="settings" size={17} />
+          <span>Settings</span>
+        </Link>
+        <Link to="/logout" className="sidebar-link logout-link">
+          <Icon name="logout" size={17} />
+          <span>Log out</span>
+        </Link>
+      </div>
+    </aside>
+  );
 }
-
-import React from "react";
-export default Sidebar;

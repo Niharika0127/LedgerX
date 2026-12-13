@@ -19,39 +19,58 @@ import Reports from './pages/reports/reports.jsx';
 import Settings from './pages/settings/settings.jsx';
 import Admin from './pages/admin/admin.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import { FinanceProvider } from './context/FinanceContext.jsx';
 import NotFound from './pages/not-found.jsx';
-import { getCurrentUser, logoutUser } from './services/auth.js';
+import { logoutUser } from './services/auth.js';
 
 function Logout() {
   const [done, setDone] = useState(false);
-  useEffect(() => { logoutUser(); setDone(true); }, []);
-  return done ? <Navigate to="/login" replace /> : <main className="not-found-page"><p>Signing you out…</p></main>;
+  useEffect(() => {
+    logoutUser();
+    setDone(true);
+  }, []);
+  return done ? (
+    <Navigate to="/login" replace />
+  ) : (
+    <main className="not-found-page">
+      <p>Signing you out…</p>
+    </main>
+  );
 }
+
 function Private({ children }) {
   return <ProtectedRoute>{children}</ProtectedRoute>;
 }
+
 function App() {
-  return <BrowserRouter><Routes>
-    <Route path="/" element={<Home />} />
-    <Route path="/login" element={<Login />} />
-    <Route path="/register" element={<Register />} />
-    <Route path="/logout" element={<Logout />} />
-    <Route path="/onboarding" element={<Private><Onboarding /></Private>} />
-    <Route path="/dashboard" element={<Private><Dashboard /></Private>} />
-    <Route path="/finances" element={<Private><Finances /></Private>} />
-    <Route path="/digital-twin" element={<Private><DigitalTwin /></Private>} />
-    <Route path="/simulation" element={<Private><Simulation /></Private>} />
-    <Route path="/projection" element={<Private><Projection /></Private>} />
-    <Route path="/goals" element={<Private><Goals /></Private>} />
-    <Route path="/investments" element={<Private><Investments /></Private>} />
-    <Route path="/loans" element={<Private><Loans /></Private>} />
-    <Route path="/risk" element={<Private><Risk /></Private>} />
-    <Route path="/advisor" element={<Private><Advisor /></Private>} />
-    <Route path="/timeline" element={<Private><Timeline /></Private>} />
-    <Route path="/reports" element={<Private><Reports /></Private>} />
-    <Route path="/settings" element={<Private><Settings /></Private>} />
-    <Route path="/admin" element={<Private><Admin /></Private>} />
-    <Route path="*" element={<NotFound />} />
-  </Routes></BrowserRouter>;
+  return (
+    <BrowserRouter>
+      <FinanceProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/logout" element={<Logout />} />
+          <Route path="/onboarding" element={<Private><Onboarding /></Private>} />
+          <Route path="/dashboard" element={<Private><Dashboard /></Private>} />
+          <Route path="/finances" element={<Private><Finances /></Private>} />
+          <Route path="/digital-twin" element={<Private><DigitalTwin /></Private>} />
+          <Route path="/simulation" element={<Private><Simulation /></Private>} />
+          <Route path="/projection" element={<Private><Projection /></Private>} />
+          <Route path="/goals" element={<Private><Goals /></Private>} />
+          <Route path="/investments" element={<Private><Investments /></Private>} />
+          <Route path="/loans" element={<Private><Loans /></Private>} />
+          <Route path="/risk" element={<Private><Risk /></Private>} />
+          <Route path="/advisor" element={<Private><Advisor /></Private>} />
+          <Route path="/timeline" element={<Private><Timeline /></Private>} />
+          <Route path="/reports" element={<Private><Reports /></Private>} />
+          <Route path="/settings" element={<Private><Settings /></Private>} />
+          <Route path="/admin" element={<Private><Admin /></Private>} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </FinanceProvider>
+    </BrowserRouter>
+  );
 }
+
 export default App;
