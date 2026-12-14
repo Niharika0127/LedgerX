@@ -44,7 +44,7 @@ function Private({ children }) {
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/LedgerX">
       <FinanceProvider>
         <Routes>
           <Route path="/" element={<Home />} />
